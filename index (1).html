@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitácora de Metas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20291F;
+    --ink-soft:#4B5748;
+    --paper:#E7E1D2;
+    --paper-card:#F5F1E6;
+    --line:#C6BC9F;
+    --line-strong:#A79C7B;
+    --ok:#2F6F4E;
+    --ok-soft:#DCE9DF;
+    --mid:#A9711F;
+    --mid-soft:#F0E2C7;
+    --miss:#9C3B2B;
+    --miss-soft:#F2DAD3;
+    --focus:#2B4C63;
+    --shadow: 0 1px 0 rgba(32,41,31,0.06), 0 6px 16px rgba(32,41,31,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(180deg, rgba(32,41,31,0.02), rgba(32,41,31,0) 220px),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:3px double var(--line-strong);
+    padding-bottom:14px;
+    margin-bottom:22px;
+  }
+  .masthead h1{
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size:34px;
+    margin:0;
+    letter-spacing:0.2px;
+  }
+  .masthead .kicker{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .masthead .today{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:right;
+  }
+
+  .card{
+    background:var(--paper-card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:var(--shadow);
+    padding:20px 24px;
+    margin-bottom:20px;
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:5px;
+    background: repeating-linear-gradient(90deg, var(--focus) 0 18px, transparent 18px 26px);
+    opacity:0.35;
+    border-radius:3px 3px 0 0;
+  }
+  .card h2{
+    font-family:'Zilla Slab', serif;
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:1.6px;
+    margin:0 0 14px 0;
+    color:var(--ink-soft);
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h2 .n{
+    font-family:'IBM Plex Mono', monospace;
+    background:var(--ink);
+    color:var(--paper-card);
+    font-size:11px;
+    padding:2px 6px;
+    border-radius:2px;
+    letter-spacing:0;
+  }
+
+  .plan-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .field label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  textarea, input[type=text], input[type=number], input[type=date], select{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+    background:#FCFAF3;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:9px 10px;
+    outline:none;
+    transition:border-color .15s;
+  }
+  textarea:focus, input:focus, select:focus{border-color:var(--focus); box-shadow:0 0 0 3px rgba(43,76,99,0.12);}
+  textarea{resize:vertical; min-height:56px; line-height:1.45;}
+  .dates-row{display:flex; gap:14px;}
+  .dates-row .field{flex:1;}
+
+  .week-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .week-nav .center{
+    display:flex; align-items:center; gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .week-label{font-size:15px; font-weight:600;}
+  .week-sub{font-size:11.5px; color:var(--ink-soft);}
+  button{
+    font-family:'Inter', sans-serif;
+    font-weight:500;
+    font-size:13px;
+    border:1px solid var(--line-strong);
+    background:#FCFAF3;
+    color:var(--ink);
+    padding:8px 14px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s, transform .05s;
+  }
+  button:hover{background:#F0EBDC;}
+  button:active{transform:translateY(1px);}
+  button.primary{background:var(--focus); border-color:var(--focus); color:#F5F1E6;}
+  button.primary:hover{background:#233e50;}
+  button.ghost{border-color:transparent; background:transparent; color:var(--ink-soft); padding:6px 8px;}
+  button.icon{padding:8px 12px; font-family:'IBM Plex Mono', monospace; font-size:15px; line-height:1;}
+  button:disabled{opacity:0.35; cursor:not-allowed;}
+
+  table{width:100%; border-collapse:collapse; margin-top:6px;}
+  thead th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--line-strong);
+    padding:0 8px 8px;
+  }
+  tbody td{
+    padding:9px 8px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  td.name-cell input{font-weight:500;}
+  td.num-cell input{font-family:'IBM Plex Mono', monospace; text-align:right;}
+  td.pct-cell{font-family:'IBM Plex Mono', monospace; text-align:right; color:var(--ink-soft); white-space:nowrap;}
+  .unit-tag{font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace;}
+
+  .stamp{
+    width:38px; height:38px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size:18px;
+    cursor:pointer;
+    border:2.5px solid transparent;
+    user-select:none;
+    transition:transform .1s;
+  }
+  .stamp:hover{transform:scale(1.06) rotate(-2deg);}
+  .stamp.empty{border-color:var(--line-strong); color:var(--line-strong); background:transparent;}
+  .stamp.ok{border-color:var(--ok); color:var(--ok); background:var(--ok-soft); transform:rotate(-6deg);}
+  .stamp.mid{border-color:var(--mid); color:var(--mid); background:var(--mid-soft); transform:rotate(4deg);}
+  .stamp.miss{border-color:var(--miss); color:var(--miss); background:var(--miss-soft); transform:rotate(-4deg);}
+
+  .row-actions{text-align:right;}
+  .add-row-btn{margin-top:10px;}
+
+  .tabs{display:flex; gap:6px; margin-bottom:16px;}
+  .tabs button{border-radius:2px 2px 0 0;}
+  .tabs button.active{background:var(--focus); color:var(--paper-card); border-color:var(--focus);}
+
+  .chart-box{background:#FCFAF3; border:1px solid var(--line); border-radius:2px; padding:14px; margin-bottom:16px;}
+  .table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .table-scroll table{min-width:100%;}
+  .indicator-filter{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin-bottom:10px;}
+  .indicator-filter-label{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); margin-right:2px;}
+  .chip{display:inline-flex; align-items:center; gap:5px; font-size:12.5px; background:#FCFAF3; border:1px solid var(--line); border-radius:12px; padding:3px 10px 3px 8px; cursor:pointer; user-select:none;}
+  .chip input{margin:0; cursor:pointer;}
+  .indicator-filter button{padding:4px 9px; font-size:11px;}
+  .backup-bar{display:flex; gap:10px; justify-content:flex-end; margin-bottom:18px; flex-wrap:wrap;}
+  .summary-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px;}
+  .stat{
+    flex:1; min-width:140px;
+    background:#FCFAF3; border:1px solid var(--line); border-radius:2px;
+    padding:12px 14px;
+  }
+  .stat .big{font-family:'IBM Plex Mono', monospace; font-size:24px; font-weight:600;}
+  .stat .lbl{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft); margin-top:2px;}
+
+  .empty-state{
+    text-align:center; padding:30px 10px; color:var(--ink-soft); font-size:13.5px;
+  }
+  .foot-note{font-size:11.5px; color:var(--ink-soft); text-align:center; margin-top:24px; font-family:'IBM Plex Mono', monospace;}
+  .save-flag{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ok); opacity:0; transition:opacity .3s;}
+  .save-flag.show{opacity:1;}
+
+  @media (max-width:640px){
+    .plan-grid{grid-template-columns:1fr;}
+    .dates-row{flex-direction:column;}
+    .masthead{flex-direction:column; align-items:flex-start; gap:6px;}
+    .masthead .today{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <div class="kicker">Bitácora personal de ejecución</div>
+      <h1>Bitácora de Metas</h1>
+    </div>
+    <div class="today" id="todayLabel"></div>
+  </div>
+
+  <div class="backup-bar">
+    <button id="exportBtn" class="ghost" style="border:1px solid var(--line-strong);">⬇ Exportar copia (.json)</button>
+    <button id="importBtn" class="ghost" style="border:1px solid var(--line-strong);">⬆ Importar copia</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none">
+  </div>
+
+  <!-- PLAN GENERAL -->
+  <div class="card">
+    <h2><span class="n">01</span>Meta general del período <span class="save-flag" id="planSaveFlag">guardado</span></h2>
+    <div class="plan-grid">
+      <div class="field">
+        <label>Meta</label>
+        <textarea id="planGoal" placeholder="Ej. Consolidar hábitos de disciplina personal: actividad física, inglés, lectura y contenido para el canal."></textarea>
+      </div>
+      <div class="field">
+        <label>Razones específicas para cumplirla</label>
+        <textarea id="planReasons" placeholder="Ej. Quiero llegar a fin de año con más energía, un nivel de inglés B2 y el canal publicando de forma constante."></textarea>
+      </div>
+    </div>
+    <div class="dates-row" style="margin-top:14px;">
+      <div class="field">
+        <label>Fecha inicio</label>
+        <input type="date" id="planStart">
+      </div>
+      <div class="field">
+        <label>Fecha final</label>
+        <input type="date" id="planEnd">
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMANA -->
+  <div class="card">
+    <h2><span class="n">02</span>Registro semanal <span class="save-flag" id="weekSaveFlag">guardado</span></h2>
+    <div class="week-nav">
+      <button class="icon" id="prevWeekBtn" title="Semana anterior">←</button>
+      <div class="center">
+        <div>
+          <div class="week-label" id="weekLabel">—</div>
+          <div class="week-sub" id="weekSub">—</div>
+        </div>
+      </div>
+      <button class="icon" id="nextWeekBtn" title="Semana siguiente">→</button>
+      <div style="flex:1"></div>
+      <button id="deleteWeekBtn" class="ghost" style="border:1px solid var(--miss); color:var(--miss);">Eliminar esta semana</button>
+      <button id="newWeekBtn" class="primary">+ Nueva semana</button>
+    </div>
+
+    <table style="margin-top:18px;">
+      <thead>
+        <tr>
+          <th style="width:30%">Indicador</th>
+          <th style="width:14%">Meta</th>
+          <th style="width:14%">Registrado</th>
+          <th style="width:12%">% cumpl.</th>
+          <th style="width:12%">Estado</th>
+          <th style="width:8%"></th>
+        </tr>
+      </thead>
+      <tbody id="indicatorsBody"></tbody>
+    </table>
+    <button class="add-row-btn" id="addIndicatorBtn">+ Agregar indicador</button>
+    <div style="margin-top:10px; font-size:11.5px; color:var(--ink-soft);">
+      Haz clic en el estado para alternar entre ✓ cumplido, ~ parcial, ✗ no cumplido y sin marcar.
+    </div>
+  </div>
+
+  <!-- INFORME -->
+  <div class="card">
+    <h2><span class="n">03</span>Informe de ejecución</h2>
+    <div class="tabs">
+      <button id="tabWeekly" class="active">Comparar semanas</button>
+      <button id="tabMonthly">Comparar meses</button>
+    </div>
+    <div id="reportArea"></div>
+  </div>
+
+  <div class="foot-note">Los datos se guardan en tu propio servidor (api.php + base de datos local) y solo se ven desde esta página.</div>
+</div>
+
+<script>
+const STATUS_CYCLE = [null, 'ok', 'mid', 'miss'];
+const STATUS_SYMBOL = { ok:'✓', mid:'~', miss:'✗', empty:'' };
+
+function fmtDate(d){
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('es-ES', { day:'2-digit', month:'short', year:'numeric' });
+}
+function addDays(dateStr, n){
+  const dt = new Date(dateStr + 'T00:00:00');
+  dt.setDate(dt.getDate() + n);
+  return dt.toISOString().slice(0,10);
+}
+function mondayOf(dateStr){
+  const dt = new Date(dateStr + 'T00:00:00');
+  const day = dt.getDay(); // 0 sun .. 6 sat
+  const diff = (day === 0 ? -6 : 1 - day);
+  dt.setDate(dt.getDate() + diff);
+  return dt.toISOString().slice(0,10);
+}
+function monthKey(dateStr){ return dateStr.slice(0,7); }
+function monthLabel(mk){
+  const [y,m] = mk.split('-');
+  const dt = new Date(parseInt(y), parseInt(m)-1, 1);
+  return dt.toLocaleDateString('es-ES', { month:'long', year:'numeric' });
+}
+function pct(meta, reg){
+  if(!meta || meta <= 0) return null;
+  return Math.round((reg/meta)*100);
+}
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+let state = {
+  plan: { goal:'', reasons:'', start:'', end:'' },
+  weeksIndex: [],
+  weeks: {},
+  currentWeekId: null,
+};
+
+async function storageGet(key){
+  try{
+    const res = await fetch('api.php?key=' + encodeURIComponent(key), { cache:'no-store' });
+    if(res.status === 404) return null;
+    if(!res.ok) return null;
+    const data = await res.json();
+    return data.value;
+  }catch(e){ console.error('storage get failed', key, e); return null; }
+}
+async function storageSet(key, value){
+  try{
+    const res = await fetch('api.php', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ key, value })
+    });
+    if(!res.ok) console.error('storage set failed (server)', key, await res.text());
+  }catch(e){ console.error('storage set failed', key, e); }
+}
+async function storageDelete(key){
+  try{
+    const res = await fetch('api.php?key=' + encodeURIComponent(key), { method:'DELETE' });
+    if(!res.ok && res.status !== 404) console.error('storage delete failed (server)', key, await res.text());
+  }catch(e){ console.error('storage delete failed', key, e); }
+}
+
+function flashSave(id){
+  const el = document.getElementById(id);
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=> el.classList.remove('show'), 1200);
+}
+
+function defaultIndicators(){
+  return [
+    { id: uid(), name:'Caminar', unit:'días', meta:6, reg:2, status:null },
+    { id: uid(), name:'Inglés', unit:'clases', meta:5, reg:5, status:null },
+    { id: uid(), name:'Lectura', unit:'sesiones', meta:3, reg:2, status:null },
+    { id: uid(), name:'Canal YT Cronibol', unit:'videos', meta:7, reg:7, status:null },
+  ];
+}
+
+// ---------- RESPALDO (exportar / importar JSON) ----------
+async function exportBackup(){
+  await loadAllWeeks();
+  const payload = {
+    app: 'bitacora-de-metas',
+    exportedAt: new Date().toISOString(),
+    plan: state.plan,
+    weeks: state.weeksIndex.map(id => state.weeks[id]).filter(Boolean),
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const today = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `bitacora-metas-backup-${today}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function importBackup(file){
+  let data;
+  try{
+    data = JSON.parse(await file.text());
+  }catch(e){
+    alert('Ese archivo no es un JSON válido.');
+    return;
+  }
+  if(!data || typeof data.plan !== 'object' || !Array.isArray(data.weeks)){
+    alert('Ese archivo no tiene el formato de una copia de esta bitácora.');
+    return;
+  }
+  const sure = confirm(`Vas a importar ${data.weeks.length} semana(s). Esto REEMPLAZARÁ todos los datos que hay ahora mismo en este sitio. ¿Continuar?`);
+  if(!sure) return;
+
+  state.plan = data.plan;
+  state.weeks = {};
+  data.weeks.forEach(w => { state.weeks[w.id] = w; });
+  state.weeksIndex = data.weeks.map(w => w.id).sort();
+
+  await storageSet('plan-info', JSON.stringify(state.plan));
+  await storageSet('weeks-index', JSON.stringify(state.weeksIndex));
+  for(const w of data.weeks){
+    await storageSet('week:' + w.id, JSON.stringify(w));
+  }
+
+  state.currentWeekId = state.weeksIndex[state.weeksIndex.length - 1] || null;
+  chartSelectedNames = null;
+  renderPlan();
+  if(state.currentWeekId){ renderWeekNav(); renderIndicators(); }
+  try{ await renderReport(); }catch(e){ console.error(e); }
+  alert('Importación completa.');
+}
+
+function bindBackupEvents(){
+  document.getElementById('exportBtn').addEventListener('click', exportBackup);
+  document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(file) importBackup(file);
+    e.target.value = '';
+  });
+}
+
+async function init(){
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('es-ES', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+
+  const planRaw = await storageGet('plan-info');
+  if(planRaw){
+    state.plan = JSON.parse(planRaw);
+  } else {
+    const start = mondayOf(new Date().toISOString().slice(0,10));
+    state.plan = { goal:'', reasons:'', start: start, end: addDays(start, 90) };
+    await storageSet('plan-info', JSON.stringify(state.plan));
+  }
+
+  const idxRaw = await storageGet('weeks-index');
+  if(idxRaw){
+    state.weeksIndex = JSON.parse(idxRaw);
+  }
+
+  if(state.weeksIndex.length === 0){
+    const start = mondayOf(new Date().toISOString().slice(0,10));
+    const end = addDays(start, 6);
+    const week = { id:start, start, end, indicators: defaultIndicators() };
+    state.weeks[start] = week;
+    state.weeksIndex = [start];
+    await storageSet('weeks-index', JSON.stringify(state.weeksIndex));
+    await storageSet('week:'+start, JSON.stringify(week));
+  }
+
+  state.currentWeekId = state.weeksIndex[state.weeksIndex.length - 1];
+  await loadWeek(state.currentWeekId);
+
+  renderPlan();
+  renderWeekNav();
+  renderIndicators();
+
+  bindPlanEvents();
+  bindWeekNavEvents();
+  bindTabEvents();
+  bindBackupEvents();
+
+  try{
+    await renderReport();
+  }catch(e){
+    console.error('renderReport failed', e);
+    document.getElementById('reportArea').innerHTML = '<div class="empty-state">No se pudo generar el gráfico, pero tus datos están a salvo.</div>';
+  }
+}
+
+async function loadWeek(id){
+  if(state.weeks[id]) return state.weeks[id];
+  const raw = await storageGet('week:'+id);
+  if(raw){ state.weeks[id] = JSON.parse(raw); }
+  return state.weeks[id];
+}
+
+async function loadAllWeeks(){
+  for(const id of state.weeksIndex){
+    await loadWeek(id);
+  }
+}
+
+function renderPlan(){
+  document.getElementById('planGoal').value = state.plan.goal || '';
+  document.getElementById('planReasons').value = state.plan.reasons || '';
+  document.getElementById('planStart').value = state.plan.start || '';
+  document.getElementById('planEnd').value = state.plan.end || '';
+}
+
+function bindPlanEvents(){
+  let t;
+  const save = async () => {
+    state.plan.goal = document.getElementById('planGoal').value;
+    state.plan.reasons = document.getElementById('planReasons').value;
+    state.plan.start = document.getElementById('planStart').value;
+    state.plan.end = document.getElementById('planEnd').value;
+    await storageSet('plan-info', JSON.stringify(state.plan));
+    flashSave('planSaveFlag');
+  };
+  const debounced = () => { clearTimeout(t); t = setTimeout(save, 500); };
+  ['planGoal','planReasons'].forEach(id => document.getElementById(id).addEventListener('input', debounced));
+  ['planStart','planEnd'].forEach(id => document.getElementById(id).addEventListener('change', save));
+}
+
+function renderWeekNav(){
+  const week = state.weeks[state.currentWeekId];
+  document.getElementById('weekLabel').textContent = `Semana del ${fmtDate(week.start)} al ${fmtDate(week.end)}`;
+  const idx = state.weeksIndex.indexOf(state.currentWeekId);
+  document.getElementById('weekSub').textContent = `Semana ${idx+1} de ${state.weeksIndex.length}`;
+  document.getElementById('prevWeekBtn').disabled = idx <= 0;
+  document.getElementById('nextWeekBtn').disabled = idx >= state.weeksIndex.length - 1;
+  document.getElementById('deleteWeekBtn').disabled = state.weeksIndex.length <= 1;
+}
+
+function bindWeekNavEvents(){
+  document.getElementById('prevWeekBtn').addEventListener('click', async () => {
+    const idx = state.weeksIndex.indexOf(state.currentWeekId);
+    if(idx > 0){
+      state.currentWeekId = state.weeksIndex[idx-1];
+      await loadWeek(state.currentWeekId);
+      renderWeekNav(); renderIndicators();
+    }
+  });
+  document.getElementById('nextWeekBtn').addEventListener('click', async () => {
+    const idx = state.weeksIndex.indexOf(state.currentWeekId);
+    if(idx < state.weeksIndex.length - 1){
+      state.currentWeekId = state.weeksIndex[idx+1];
+      await loadWeek(state.currentWeekId);
+      renderWeekNav(); renderIndicators();
+    }
+  });
+  document.getElementById('deleteWeekBtn').addEventListener('click', async () => {
+    if(state.weeksIndex.length <= 1) return;
+    const week = state.weeks[state.currentWeekId];
+    const sure = confirm(`¿Eliminar la semana del ${fmtDate(week.start)} al ${fmtDate(week.end)}? Esta acción no se puede deshacer.`);
+    if(!sure) return;
+    const idx = state.weeksIndex.indexOf(state.currentWeekId);
+    const idToDelete = state.currentWeekId;
+    state.weeksIndex.splice(idx, 1);
+    delete state.weeks[idToDelete];
+    await storageSet('weeks-index', JSON.stringify(state.weeksIndex));
+    await storageDelete('week:' + idToDelete);
+    const newIdx = Math.max(0, idx - 1);
+    state.currentWeekId = state.weeksIndex[Math.min(newIdx, state.weeksIndex.length - 1)];
+    await loadWeek(state.currentWeekId);
+    renderWeekNav(); renderIndicators();
+    try{ await renderReport(); }catch(e){ console.error(e); }
+  });
+  document.getElementById('newWeekBtn').addEventListener('click', async () => {
+    const lastId = state.weeksIndex[state.weeksIndex.length - 1];
+    const lastWeek = state.weeks[lastId];
+    const newStart = addDays(lastWeek.end, 1);
+    const newEnd = addDays(newStart, 6);
+    const carriedIndicators = lastWeek.indicators.map(ind => ({
+      id: uid(), name: ind.name, unit: ind.unit, meta: ind.meta, reg: 0, status: null
+    }));
+    const newWeek = { id:newStart, start:newStart, end:newEnd, indicators: carriedIndicators };
+    state.weeks[newStart] = newWeek;
+    state.weeksIndex.push(newStart);
+    await storageSet('weeks-index', JSON.stringify(state.weeksIndex));
+    await storageSet('week:'+newStart, JSON.stringify(newWeek));
+    state.currentWeekId = newStart;
+    renderWeekNav(); renderIndicators();
+    try{ await renderReport(); }catch(e){ console.error(e); }
+  });
+  document.getElementById('addIndicatorBtn').addEventListener('click', async () => {
+    const week = state.weeks[state.currentWeekId];
+    week.indicators.push({ id: uid(), name:'', unit:'', meta:0, reg:0, status:null });
+    await saveCurrentWeek();
+    renderIndicators();
+  });
+}
+
+async function saveCurrentWeek(){
+  const week = state.weeks[state.currentWeekId];
+  await storageSet('week:'+week.id, JSON.stringify(week));
+  flashSave('weekSaveFlag');
+}
+
+function statusClass(status){
+  if(status === 'ok') return 'ok';
+  if(status === 'mid') return 'mid';
+  if(status === 'miss') return 'miss';
+  return 'empty';
+}
+
+function renderIndicators(){
+  const week = state.weeks[state.currentWeekId];
+  const body = document.getElementById('indicatorsBody');
+  body.innerHTML = '';
+  if(week.indicators.length === 0){
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state">Sin indicadores aún. Agrega el primero con "+ Agregar indicador".</div></td></tr>`;
+    return;
+  }
+  week.indicators.forEach(ind => {
+    const tr = document.createElement('tr');
+    const p = pct(ind.meta, ind.reg);
+    tr.innerHTML = `
+      <td class="name-cell">
+        <input type="text" value="${escapeAttr(ind.name)}" placeholder="Nombre del indicador" data-field="name" data-id="${ind.id}">
+      </td>
+      <td class="num-cell">
+        <input type="number" min="0" value="${ind.meta}" data-field="meta" data-id="${ind.id}">
+        <div class="unit-tag"><input type="text" value="${escapeAttr(ind.unit||'')}" placeholder="unidad" data-field="unit" data-id="${ind.id}" style="border:none;background:transparent;padding:2px 0;font-size:11px;"></div>
+      </td>
+      <td class="num-cell">
+        <input type="number" min="0" value="${ind.reg}" data-field="reg" data-id="${ind.id}">
+      </td>
+      <td class="pct-cell">${p === null ? '—' : p + '%'}</td>
+      <td>
+        <div class="stamp ${statusClass(ind.status)}" data-id="${ind.id}" title="Clic para cambiar estado">${STATUS_SYMBOL[statusClass(ind.status)]}</div>
+      </td>
+      <td class="row-actions">
+        <button class="ghost" data-remove="${ind.id}" title="Eliminar indicador">✕</button>
+      </td>
+    `;
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('input[data-field]').forEach(input => {
+    input.addEventListener('input', onIndicatorFieldChange);
+    input.addEventListener('change', onIndicatorFieldChange);
+  });
+  body.querySelectorAll('.stamp').forEach(el => {
+    el.addEventListener('click', onStampClick);
+  });
+  body.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', onRemoveIndicator);
+  });
+}
+
+function escapeAttr(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+let fieldSaveTimer;
+function onIndicatorFieldChange(e){
+  const id = e.target.dataset.id;
+  const field = e.target.dataset.field;
+  const week = state.weeks[state.currentWeekId];
+  const ind = week.indicators.find(i => i.id === id);
+  if(!ind) return;
+  if(field === 'meta' || field === 'reg'){
+    ind[field] = parseFloat(e.target.value) || 0;
+  } else {
+    ind[field] = e.target.value;
+  }
+  clearTimeout(fieldSaveTimer);
+  fieldSaveTimer = setTimeout(async () => {
+    await saveCurrentWeek();
+    renderIndicators();
+  }, 500);
+}
+
+async function onStampClick(e){
+  const id = e.target.dataset.id;
+  const week = state.weeks[state.currentWeekId];
+  const ind = week.indicators.find(i => i.id === id);
+  if(!ind) return;
+  const curIdx = STATUS_CYCLE.indexOf(ind.status);
+  ind.status = STATUS_CYCLE[(curIdx + 1) % STATUS_CYCLE.length];
+  await saveCurrentWeek();
+  renderIndicators();
+}
+
+async function onRemoveIndicator(e){
+  const id = e.target.dataset.remove;
+  const week = state.weeks[state.currentWeekId];
+  week.indicators = week.indicators.filter(i => i.id !== id);
+  await saveCurrentWeek();
+  renderIndicators();
+}
+
+// ---------- GRAFICOS SVG (sin dependencias externas) ----------
+const CHART_COLORS = ['#2B4C63','#A9711F','#2F6F4E','#9C3B2B','#6E5A9C','#3E7C8A','#7A5C3E'];
+
+function niceMax(dataMax){
+  const m = Math.max(100, dataMax + 10);
+  return Math.ceil(m/20)*20;
+}
+
+function svgLineChart(labels, datasets){
+  const W=760,H=280,padL=42,padT=16,padR=16,padB=34;
+  const innerW=W-padL-padR, innerH=H-padT-padB;
+  let dataMax = 0;
+  datasets.forEach(ds => ds.data.forEach(v => { if(v!==null && v>dataMax) dataMax=v; }));
+  const maxV = niceMax(dataMax);
+  const n = labels.length;
+  const xPos = i => n>1 ? padL + i*(innerW/(n-1)) : padL + innerW/2;
+  const yPos = v => padT + innerH - (v/maxV)*innerH;
+
+  let grid = '';
+  const steps = 4;
+  for(let s=0;s<=steps;s++){
+    const v = (maxV/steps)*s;
+    const y = yPos(v);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#C6BC9F" stroke-width="1" opacity="0.6"/>`;
+    grid += `<text x="${padL-8}" y="${y+4}" font-size="10" font-family="IBM Plex Mono, monospace" fill="#4B5748" text-anchor="end">${Math.round(v)}%</text>`;
+  }
+  let xLabels = '';
+  labels.forEach((lb,i) => {
+    if(n>8 && i % Math.ceil(n/8) !== 0 && i !== n-1) return;
+    xLabels += `<text x="${xPos(i)}" y="${H-10}" font-size="10" font-family="IBM Plex Mono, monospace" fill="#4B5748" text-anchor="middle">${lb}</text>`;
+  });
+
+  let paths = '';
+  datasets.forEach((ds,di) => {
+    const color = ds.color || CHART_COLORS[di % CHART_COLORS.length];
+    let segment = [];
+    let segments = [];
+    ds.data.forEach((v,i) => {
+      if(v===null || v===undefined){ if(segment.length){ segments.push(segment); segment=[]; } return; }
+      segment.push([xPos(i), yPos(v)]);
+    });
+    if(segment.length) segments.push(segment);
+    segments.forEach(seg => {
+      const d = seg.map((p,i) => (i===0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+      const dash = ds.dashed ? 'stroke-dasharray="6,4"' : '';
+      paths += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${ds.dashed?2.5:2}" ${dash}/>`;
+    });
+    ds.data.forEach((v,i) => {
+      if(v===null || v===undefined) return;
+      paths += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="3" fill="${color}"/>`;
+    });
+  });
+
+  const legend = datasets.map((ds,di) => {
+    const color = ds.color || CHART_COLORS[di % CHART_COLORS.length];
+    return `<span style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0;font-size:11.5px;color:var(--ink-soft);">
+      <span style="width:10px;height:10px;border-radius:2px;background:${color};display:inline-block;"></span>${ds.label}
+    </span>`;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
+      ${grid}${xLabels}${paths}
+    </svg>
+    <div style="margin-top:6px;">${legend}</div>
+  `;
+}
+
+function svgBarChart(labels, datasets){
+  const W=760,H=280,padL=42,padT=16,padR=16,padB=34;
+  const innerW=W-padL-padR, innerH=H-padT-padB;
+  let dataMax = 0;
+  datasets.forEach(ds => ds.data.forEach(v => { if(v!==null && v>dataMax) dataMax=v; }));
+  const maxV = niceMax(dataMax);
+  const n = labels.length;
+  const groupW = innerW / Math.max(n,1);
+  const barGap = 4;
+  const barW = Math.max(4, (groupW - barGap*(datasets.length+1)) / datasets.length);
+  const yPos = v => padT + innerH - (v/maxV)*innerH;
+
+  let grid = '';
+  const steps = 4;
+  for(let s=0;s<=steps;s++){
+    const v = (maxV/steps)*s;
+    const y = yPos(v);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#C6BC9F" stroke-width="1" opacity="0.6"/>`;
+    grid += `<text x="${padL-8}" y="${y+4}" font-size="10" font-family="IBM Plex Mono, monospace" fill="#4B5748" text-anchor="end">${Math.round(v)}%</text>`;
+  }
+
+  let bars = '';
+  let xLabels = '';
+  labels.forEach((lb,gi) => {
+    const groupX = padL + gi*groupW;
+    xLabels += `<text x="${groupX+groupW/2}" y="${H-10}" font-size="10" font-family="IBM Plex Mono, monospace" fill="#4B5748" text-anchor="middle">${lb}</text>`;
+    datasets.forEach((ds,di) => {
+      const v = ds.data[gi];
+      if(v===null || v===undefined) return;
+      const x = groupX + barGap + di*(barW+barGap);
+      const y = yPos(v);
+      const color = ds.color || CHART_COLORS[di % CHART_COLORS.length];
+      bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(padT+innerH-y).toFixed(1)}" fill="${color}" rx="1.5"/>`;
+    });
+  });
+
+  const legend = datasets.map((ds,di) => {
+    const color = ds.color || CHART_COLORS[di % CHART_COLORS.length];
+    return `<span style="display:inline-flex;align-items:center;gap:5px;margin:0 12px 6px 0;font-size:11.5px;color:var(--ink-soft);">
+      <span style="width:10px;height:10px;border-radius:2px;background:${color};display:inline-block;"></span>${ds.label}
+    </span>`;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;">
+      ${grid}${bars}${xLabels}
+    </svg>
+    <div style="margin-top:6px;">${legend}</div>
+  `;
+}
+
+// ---------- REPORTES ----------
+function bindTabEvents(){
+  document.getElementById('tabWeekly').addEventListener('click', async () => {
+    setTab('weekly');
+    await renderReport();
+  });
+  document.getElementById('tabMonthly').addEventListener('click', async () => {
+    setTab('monthly');
+    await renderReport();
+  });
+}
+let currentReportTab = 'weekly';
+let chartSelectedNames = null;
+function setTab(tab){
+  currentReportTab = tab;
+  document.getElementById('tabWeekly').classList.toggle('active', tab==='weekly');
+  document.getElementById('tabMonthly').classList.toggle('active', tab==='monthly');
+}
+
+function ensureChartSelection(names){
+  if(chartSelectedNames === null){
+    chartSelectedNames = new Set(names.length <= 6 ? names : names.slice(0,6));
+    return;
+  }
+  chartSelectedNames = new Set(Array.from(chartSelectedNames).filter(n => names.includes(n)));
+  if(chartSelectedNames.size === 0 && names.length){
+    chartSelectedNames = new Set(names.slice(0, Math.min(6, names.length)));
+  }
+}
+
+function filterChecklistHTML(names){
+  if(names.length <= 1) return '';
+  return `
+    <div class="indicator-filter">
+      <span class="indicator-filter-label">Mostrar en el gráfico:</span>
+      ${names.map(n => `<label class="chip"><input type="checkbox" data-chart-name="${escapeAttr(n)}" ${chartSelectedNames.has(n)?'checked':''}> ${n}</label>`).join('')}
+      <button class="ghost" id="chartSelectAll">Todos</button>
+      <button class="ghost" id="chartSelectNone">Ninguno</button>
+    </div>
+  `;
+}
+
+function bindFilterChecklist(names, rerenderFn){
+  document.querySelectorAll('[data-chart-name]').forEach(cb => {
+    cb.addEventListener('change', e => {
+      const n = e.target.dataset.chartName;
+      if(e.target.checked) chartSelectedNames.add(n); else chartSelectedNames.delete(n);
+      rerenderFn();
+    });
+  });
+  const allBtn = document.getElementById('chartSelectAll');
+  const noneBtn = document.getElementById('chartSelectNone');
+  if(allBtn) allBtn.addEventListener('click', () => { chartSelectedNames = new Set(names); rerenderFn(); });
+  if(noneBtn) noneBtn.addEventListener('click', () => { chartSelectedNames = new Set(); rerenderFn(); });
+}
+
+function overallPctForWeek(week){
+  const withMeta = week.indicators.filter(i => i.meta > 0);
+  if(withMeta.length === 0) return null;
+  const sum = withMeta.reduce((acc,i) => acc + Math.min(pct(i.meta,i.reg), 150), 0);
+  return Math.round(sum / withMeta.length);
+}
+
+function allIndicatorNames(){
+  const names = new Set();
+  state.weeksIndex.forEach(id => {
+    const w = state.weeks[id];
+    if(w) w.indicators.forEach(i => { if(i.name && i.name.trim()) names.add(i.name.trim()); });
+  });
+  return Array.from(names);
+}
+
+async function renderReport(){
+  await loadAllWeeks();
+  const area = document.getElementById('reportArea');
+  if(state.weeksIndex.length === 0){
+    area.innerHTML = '<div class="empty-state">Aún no hay semanas registradas.</div>';
+    return;
+  }
+  if(currentReportTab === 'weekly'){
+    renderWeeklyReport(area);
+  } else {
+    renderMonthlyReport(area);
+  }
+}
+
+function renderWeeklyReport(area){
+  const names = allIndicatorNames();
+  ensureChartSelection(names);
+  const weeks = state.weeksIndex.map(id => state.weeks[id]).filter(Boolean);
+  const overallVals = weeks.map(w => overallPctForWeek(w));
+  const avgOverall = overallVals.filter(v=>v!==null).length
+    ? Math.round(overallVals.filter(v=>v!==null).reduce((a,b)=>a+b,0) / overallVals.filter(v=>v!==null).length)
+    : 0;
+  const lastWeek = weeks[weeks.length-1];
+  const lastPct = overallPctForWeek(lastWeek);
+  const best = names.map(n => {
+    const vals = weeks.map(w => {
+      const ind = w.indicators.find(i => i.name.trim() === n);
+      return ind ? pct(ind.meta, ind.reg) : null;
+    }).filter(v=>v!==null);
+    const avg = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+    return { n, avg };
+  }).sort((a,b)=>b.avg-a.avg);
+
+  area.innerHTML = `
+    <div class="summary-row">
+      <div class="stat"><div class="big">${weeks.length}</div><div class="lbl">Semanas registradas</div></div>
+      <div class="stat"><div class="big">${lastPct===null?'—':lastPct+'%'}</div><div class="lbl">Última semana</div></div>
+      <div class="stat"><div class="big">${avgOverall}%</div><div class="lbl">Promedio general</div></div>
+      <div class="stat"><div class="big">${best[0] ? best[0].n : '—'}</div><div class="lbl">Indicador más constante</div></div>
+    </div>
+    ${filterChecklistHTML(names)}
+    <div class="chart-box" id="weeklyChartBox"></div>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Semana</th>${names.map(n=>`<th>${n}</th>`).join('')}<th>General</th></tr></thead>
+      <tbody>
+        ${weeks.map(w => {
+          const cells = names.map(n => {
+            const ind = w.indicators.find(i => i.name.trim() === n);
+            const p = ind ? pct(ind.meta, ind.reg) : null;
+            return `<td class="pct-cell">${p===null?'—':p+'%'}</td>`;
+          }).join('');
+          const ov = overallPctForWeek(w);
+          return `<tr><td>${fmtDate(w.start)}</td>${cells}<td class="pct-cell"><strong>${ov===null?'—':ov+'%'}</strong></td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  `;
+
+  const labels = weeks.map(w => fmtDate(w.start));
+  const datasets = names.filter(n => chartSelectedNames.has(n)).map(n => ({
+    label: n,
+    data: weeks.map(w => {
+      const ind = w.indicators.find(x => x.name.trim() === n);
+      return ind ? pct(ind.meta, ind.reg) : null;
+    }),
+  }));
+  datasets.push({
+    label: 'General',
+    data: weeks.map(w => overallPctForWeek(w)),
+    color: '#20291F',
+    dashed: true,
+  });
+  document.getElementById('weeklyChartBox').innerHTML = datasets.length
+    ? svgLineChart(labels, datasets)
+    : '<div class="empty-state">Selecciona al menos un indicador para ver el gráfico.</div>';
+  bindFilterChecklist(names, () => renderWeeklyReport(area));
+}
+
+function renderMonthlyReport(area){
+  const weeks = state.weeksIndex.map(id => state.weeks[id]).filter(Boolean);
+  const months = Array.from(new Set(weeks.map(w => monthKey(w.start)))).sort();
+  const names = allIndicatorNames();
+  ensureChartSelection(names);
+
+  function monthAvgForIndicator(mk, name){
+    const ws = weeks.filter(w => monthKey(w.start) === mk);
+    const vals = [];
+    ws.forEach(w => {
+      const ind = w.indicators.find(i => i.name.trim() === name);
+      if(ind && ind.meta > 0) vals.push(pct(ind.meta, ind.reg));
+    });
+    return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : null;
+  }
+  function monthOverall(mk){
+    const ws = weeks.filter(w => monthKey(w.start) === mk);
+    const vals = ws.map(overallPctForWeek).filter(v=>v!==null);
+    return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : null;
+  }
+
+  const overallByMonth = months.map(mk => monthOverall(mk));
+  const bestMonthIdx = overallByMonth.reduce((best,v,i,arr)=> (v!==null && (best===-1 || v>arr[best])) ? i : best, -1);
+
+  area.innerHTML = `
+    <div class="summary-row">
+      <div class="stat"><div class="big">${months.length}</div><div class="lbl">Meses con datos</div></div>
+      <div class="stat"><div class="big">${bestMonthIdx>=0 ? monthLabel(months[bestMonthIdx]) : '—'}</div><div class="lbl">Mejor mes</div></div>
+      <div class="stat"><div class="big">${bestMonthIdx>=0 ? overallByMonth[bestMonthIdx]+'%' : '—'}</div><div class="lbl">Cumplimiento ese mes</div></div>
+    </div>
+    ${filterChecklistHTML(names)}
+    <div class="chart-box" id="monthlyChartBox"></div>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Mes</th>${names.map(n=>`<th>${n}</th>`).join('')}<th>General</th></tr></thead>
+      <tbody>
+        ${months.map(mk => {
+          const cells = names.map(n => {
+            const v = monthAvgForIndicator(mk, n);
+            return `<td class="pct-cell">${v===null?'—':v+'%'}</td>`;
+          }).join('');
+          const ov = monthOverall(mk);
+          return `<tr><td style="text-transform:capitalize">${monthLabel(mk)}</td>${cells}<td class="pct-cell"><strong>${ov===null?'—':ov+'%'}</strong></td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  `;
+
+  const datasets = names.filter(n => chartSelectedNames.has(n)).map(n => ({
+    label: n,
+    data: months.map(mk => monthAvgForIndicator(mk, n)),
+  }));
+  document.getElementById('monthlyChartBox').innerHTML = datasets.length
+    ? svgBarChart(months.map(monthLabel), datasets)
+    : '<div class="empty-state">Selecciona al menos un indicador para ver el gráfico.</div>';
+  bindFilterChecklist(names, () => renderMonthlyReport(area));
+}
+
+init();
+</script>
+</body>
+</html>
